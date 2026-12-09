@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>EcoFlix – Decisões técnicas</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  body { font: 10.5pt/1.42 "DejaVu Sans", Arial, sans-serif; color: #111; }
+  h1 { font-size: 16pt; margin: 0 0 2pt; color: #1b5e3a; }
+  .sub { color: #444; margin: 0 0 10pt; }
+  h2 { font-size: 12pt; margin: 12pt 0 4pt; color: #1b5e3a; border-bottom: 1px solid #cfd8d3; padding-bottom: 2pt; }
+  p { margin: 0 0 6pt; }
+  ul { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin-bottom: 3pt; }
+  code { font-size: 9.5pt; background: #f1f4f2; padding: 0 2pt; }
+</style></head>
+<body>
+<h1>EcoFlix – Catálogo de recursos educacionais sobre sustentabilidade</h1>
+<p class="sub">Kedna Rocha Leal · Seleção PCI-DD Desenvolvimento Web/API · Ibict</p>
+
+<p>O EcoFlix organiza recursos educacionais abertos em trilhos por ODS, no estilo das plataformas de streaming que o público juvenil já conhece. Cada card mostra a área da ciência e a fonte do conteúdo, reforçando o caráter científico e o acesso aberto do projeto.</p>
+
+<h2>1. Decisões de arquitetura</h2>
+<ul>
+  <li><b>FastAPI + SQLite.</b> Tecnologias livres, leves e rápidas de executar. O FastAPI gera a documentação OpenAPI a partir do código e valida os parâmetros com Pydantic, mantendo documentação e implementação sempre em sincronia.</li>
+  <li><b>Camadas separadas.</b> Rotas finas (<code>routers</code>) só validam e respondem; todo o SQL fica em <code>repository.py</code>, com consultas parametrizadas. Trocar SQLite por PostgreSQL afeta apenas essa camada.</li>
+  <li><b>Taxonomia como tabela.</b> Os ODS ficam na tabela <code>temas</code>, referenciada pelos recursos. Isso antecipa a etapa de Arquitetura da Informação do projeto, em que a coordenação definirá taxonomia e metadados.</li>
+  <li><b>Contrato previsível.</b> Rotas versionadas (<code>/api/v1</code>), filtros combináveis (tema, formato, idade), paginação com envelope <code>items</code> + <code>meta</code> e limite de 50 itens por página. A mesma API poderá servir o aplicativo móvel previsto para 2027.</li>
+  <li><b>Erros padronizados.</b> Todas as falhas (404, 422, 500) seguem o Problem Details (RFC 9457), em <code>application/problem+json</code>, com mensagens em português.</li>
+  <li><b>Busca.</b> Índice FTS5 com <code>remove_diacritics</code>: "agua" encontra "água" e "estuf" encontra "Estufa". A entrada do usuário é convertida em termos entre aspas, evitando erros de sintaxe e injeção na consulta.</li>
+  <li><b>Qualidade e execução.</b> 14 testes com pytest em banco temporário; o seed é recarregado ao iniciar, então o projeto roda com três comandos ou com <code>docker compose up</code>.</li>
+</ul>
+
+<h2>2. Escolhas de acessibilidade (WCAG 2.2 AA)</h2>
+<ul>
+  <li><b>Estrutura semântica.</b> <code>lang="pt-BR"</code>, link para pular ao conteúdo, landmarks, um <code>h1</code> por página e cada trilho como seção com título e lista de cards. Leitores de tela navegam por títulos e listas.</li>
+  <li><b>Carrossel sem armadilhas.</b> Os cards são links comuns, alcançados com Tab; o navegador rola o trilho até o foco. Os botões de seta são apenas um atalho para mouse. Não há autoplay.</li>
+  <li><b>Foco e alvos.</b> Contorno amarelo de 3 px em todos os elementos (2.4.7), sem cabeçalho fixo que o esconda (2.4.11) e alvos de 44 px, acima do mínimo de 24 px (2.5.8).</li>
+  <li><b>Contraste no tema escuro.</b> Texto 18:1, texto secundário 8,4:1, botões 11,6:1 e bordas de campos acima de 3:1 (1.4.3 e 1.4.11). A cor do ODS é só acento: o número e o nome aparecem escritos.</li>
+  <li><b>Filtros anunciados.</b> Todo campo tem rótulo visível; o resultado ("3 recursos encontrados para ODS 13") é anunciado em <code>role="status"</code> (4.1.3). Na paginação, o foco vai ao título dos resultados.</li>
+  <li><b>Adaptação.</b> Em telas estreitas e zoom de 400%, os trilhos viram lista vertical (1.4.10). Animações respeitam <code>prefers-reduced-motion</code>, e há ajuste para o modo de alto contraste.</li>
+  <li><b>Verificação.</b> Navegação só por teclado, leitor de tela NVDA e ferramentas automáticas (axe DevTools e Lighthouse).</li>
+</ul>
+
+<h2>3. O que eu faria com mais tempo</h2>
+<ul>
+  <li>Migrar para PostgreSQL com busca em português (stemming) e ranqueamento por relevância.</li>
+  <li>Integração contínua no GitHub Actions com testes, lint e verificação automática de acessibilidade (pa11y ou axe-core).</li>
+  <li>Alinhar os metadados a padrões abertos (Dublin Core, LRMI) e expor um endpoint OAI-PMH, aproveitando minha experiência com o OasisBR e a BDTD.</li>
+  <li>Área autenticada para curadores, ampliação do acervo com vídeos, jogos e podcasts, e testes de usabilidade com jovens, inclusive com deficiência.</li>
+</ul>
+
+<h2>4. Declaração sobre o uso de inteligência artificial</h2>
+<p>Utilizei o Claude (Anthropic) como assistente no planejamento e para gerar a base do código, dos testes e desta documentação. Defini o conceito, revisei, executei e testei todo o conteúdo, e assumo a responsabilidade por cada decisão apresentada.</p>
+</body></html>
